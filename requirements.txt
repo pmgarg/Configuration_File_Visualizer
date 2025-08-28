@@ -1,0 +1,12 @@
+# requirements.txt
+Flask
+flask-cors
+PyYAML
+toml
+lxml
+Werkzeug
+
+# ===============================================
+# Save the JavaScript below as static/js/tree-editor.js
+# ===============================================
+

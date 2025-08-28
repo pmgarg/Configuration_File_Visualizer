@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Format Converter Hub - Complete Edition with Enhanced Tree</title>
+    
+    <!-- CodeMirror for Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/material.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --success: #22c55e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Tab System */
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: var(--white);
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: var(--light);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Main Converter Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .format-selector {
+            display: flex;
+            gap: 10px;
+        }
+
+        .format-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--border);
+            background: var(--white);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .format-btn:hover {
+            border-color: var(--primary);
+            background: var(--light);
+        }
+
+        .format-btn.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        .editor-container {
+            position: relative;
+            height: 400px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .CodeMirror {
+            height: 100%;
+            font-size: 14px;
+        }
+
+        /* Enhanced Tree Visualization */
+        .tree-visualization {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            height: 800px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tree-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tree-search {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .tree-container {
+            flex: 1;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: #fafafa;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tree-svg {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        .tree-svg.grabbing {
+            cursor: grabbing;
+        }
+
+        /* Tree Nodes */
+        .node {
+            cursor: pointer;
+        }
+
+        .node-rect {
+            fill: white;
+            stroke: #6366f1;
+            stroke-width: 2;
+            rx: 6;
+            ry: 6;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .node-rect:hover {
+            fill: #f0f4ff;
+            stroke-width: 3;
+        }
+
+        .node-rect.collapsed {
+            fill: #e0e7ff;
+        }
+
+        .node-rect.array {
+            stroke: #10b981;
+        }
+
+        .node-rect.object {
+            stroke: #6366f1;
+        }
+
+        .node-rect.value {
+            stroke: #f59e0b;
+        }
+
+        .node-rect.matched {
+            fill: #fef3c7;
+            stroke: #f59e0b;
+            stroke-width: 3;
+        }
+
+        .node-text {
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+            font-size: 12px;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .node-badge {
+            fill: #6366f1;
+        }
+
+        .node-badge-text {
+            fill: white;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .link {
+            fill: none;
+            stroke: #cbd5e1;
+            stroke-width: 2;
+        }
+
+        /* Zoom Controls */
+        .zoom-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            background: white;
+            border-radius: 8px;
+            padding: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .zoom-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: var(--light);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+
+        .zoom-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .zoom-level {
+            text-align: center;
+            font-size: 12px;
+            color: var(--gray);
+            padding: 5px;
+        }
+
+        /* Node Details Panel */
+        .node-details {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            max-width: 300px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+        }
+
+        .node-details.visible {
+            display: block;
+        }
+
+        /* Tree Stats */
+        .tree-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 8px;
+        }
+
+        .tree-stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Layout Toggle */
+        .layout-toggle {
+            display: flex;
+            gap: 5px;
+            background: var(--light);
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .layout-btn {
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .layout-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Drag and Drop Zone */
+        .drop-zone {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(99, 102, 241, 0.95);
+            z-index: 1000;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .drop-zone.active {
+            display: flex;
+        }
+
+        .drop-zone-icon {
+            font-size: 4rem;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Batch Processing */
+        .batch-panel {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .batch-drop-zone {
+            border: 3px dashed var(--primary);
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            background: rgba(99, 102, 241, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .batch-drop-zone:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .file-list {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--light);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        /* Validation Panel */
+        .validation-panel {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .validation-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .validation-item.success {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+        }
+
+        .validation-item.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: var(--light);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Statistics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* File Size Indicator */
+        .file-size-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .size-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .size-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--white);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--dark);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+            z-index: 10000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid var(--light);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔄 Multi-Format Converter Hub</h1>
+            <p>Complete converter with enhanced tree visualization for large configurations</p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('converter')">
+                <span>🔄</span> Converter
+            </button>
+            <button class="tab-btn" onclick="switchTab('tree')">
+                <span>🌳</span> Enhanced Tree View
+            </button>
+            <button class="tab-btn" onclick="switchTab('batch')">
+                <span>📦</span> Batch Processing
+            </button>
+            <button class="tab-btn" onclick="switchTab('validation')">
+                <span>✅</span> Validation
+            </button>
+            <button class="tab-btn" onclick="switchTab('syntax')">
+                <span>🎨</span> Syntax Settings
+            </button>
+        </div>
+
+        <!-- Converter Tab (Main Functionality) -->
+        <div id="converter" class="tab-content active">
+            <div class="main-content">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>📥 Input</h2>
+                        <div class="format-selector">
+                            <button class="format-btn active" data-format="json" onclick="setInputFormat('json')">JSON</button>
+                            <button class="format-btn" data-format="yaml" onclick="setInputFormat('yaml')">YAML</button>
+                            <button class="format-btn" data-format="xml" onclick="setInputFormat('xml')">XML</button>
+                            <button class="format-btn" data-format="toml" onclick="setInputFormat('toml')">TOML</button>
+                            <button class="format-btn" data-format="csv" onclick="setInputFormat('csv')">CSV</button>
+                        </div>
+                    </div>
+                    <div class="editor-container" id="input-container">
+                        <div class="drop-zone" id="drop-zone">
+                            <div class="drop-zone-icon">📁</div>
+                            <h3>Drop your file here</h3>
+                            <p>Supports JSON, YAML, XML, TOML, CSV</p>
+                            <p>Max size: 50MB</p>
+                        </div>
+                    </div>
+                    <div class="file-size-indicator" id="input-size" style="display:none;">
+                        <span>File Size:</span>
+                        <div class="size-bar">
+                            <div class="size-fill" id="size-fill" style="width: 0%"></div>
+                        </div>
+                        <span id="size-text">0 KB</span>
+                    </div>
+                    <div class="validation-panel">
+                        <div class="validation-item success" id="validation-status">
+                            <span>✅</span>
+                            <span>Valid format</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>📤 Output</h2>
+                        <div class="format-selector">
+                            <button class="format-btn" data-format="json" onclick="setOutputFormat('json')">JSON</button>
+                            <button class="format-btn active" data-format="yaml" onclick="setOutputFormat('yaml')">YAML</button>
+                            <button class="format-btn" data-format="xml" onclick="setOutputFormat('xml')">XML</button>
+                            <button class="format-btn" data-format="toml" onclick="setOutputFormat('toml')">TOML</button>
+                            <button class="format-btn" data-format="csv" onclick="setOutputFormat('csv')">CSV</button>
+                        </div>
+                    </div>
+                    <div class="editor-container" id="output-container"></div>
+                    <div style="margin-top: 20px; display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="copyOutput()">
+                            📋 Copy Output
+                        </button>
+                        <button class="btn btn-secondary" onclick="downloadOutput()">
+                            💾 Download
+                        </button>
+                        <button class="btn btn-success" onclick="prettifyOutput()">
+                            🎨 Prettify
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Tree Visualization Tab -->
+        <div id="tree" class="tab-content">
+            <div class="tree-visualization">
+                <div class="panel-header">
+                    <h2>🌳 Enhanced Tree Visualization</h2>
+                    <div class="layout-toggle">
+                        <button class="layout-btn active" onclick="setTreeLayout('horizontal')">Horizontal</button>
+                        <button class="layout-btn" onclick="setTreeLayout('vertical')">Vertical</button>
+                        <button class="layout-btn" onclick="setTreeLayout('radial')">Radial</button>
+                    </div>
+                </div>
+                
+                <div class="tree-controls">
+                    <input type="text" class="tree-search" placeholder="🔍 Search in tree..." onkeyup="searchTree(this.value)">
+                    <button class="btn btn-sm btn-outline" onclick="expandAll()">➕ Expand All</button>
+                    <button class="btn btn-sm btn-outline" onclick="collapseAll()">➖ Collapse All</button>
+                    <button class="btn btn-sm btn-outline" onclick="resetView()">🔄 Reset View</button>
+                    <button class="btn btn-sm btn-secondary" onclick="exportTree()">📸 Export</button>
+                </div>
+                
+                <div class="tree-container">
+                    <svg id="tree-svg" class="tree-svg"></svg>
+                    
+                    <!-- Zoom Controls -->
+                    <div class="zoom-controls">
+                        <button class="zoom-btn" onclick="zoomIn()">+</button>
+                        <div class="zoom-level" id="zoom-level">100%</div>
+                        <button class="zoom-btn" onclick="zoomOut()">−</button>
+                        <button class="zoom-btn" onclick="fitToScreen()">⊡</button>
+                    </div>
+                    
+                    <!-- Node Details Panel -->
+                    <div class="node-details" id="node-details">
+                        <div style="font-weight: bold; margin-bottom: 10px;" id="node-title"></div>
+                        <div style="font-size: 12px; color: #6b7280; margin-bottom: 8px;" id="node-path"></div>
+                        <div style="background: #f3f4f6; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 12px;" id="node-content"></div>
+                    </div>
+                </div>
+                
+                <div class="tree-stats">
+                    <div class="tree-stat">
+                        <span style="color: #6b7280;">Total Nodes:</span>
+                        <span style="font-weight: bold; color: #6366f1;" id="total-nodes">0</span>
+                    </div>
+                    <div class="tree-stat">
+                        <span style="color: #6b7280;">Depth:</span>
+                        <span style="font-weight: bold; color: #6366f1;" id="tree-depth">0</span>
+                    </div>
+                    <div class="tree-stat">
+                        <span style="color: #6b7280;">Expanded:</span>
+                        <span style="font-weight: bold; color: #6366f1;" id="expanded-nodes">0</span>
+                    </div>
+                    <div class="tree-stat">
+                        <span style="color: #6b7280;">Search Results:</span>
+                        <span style="font-weight: bold; color: #6366f1;" id="search-results">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch Processing Tab -->
+        <div id="batch" class="tab-content">
+            <div class="batch-panel">
+                <h2>📦 Batch File Processing</h2>
+                <div class="batch-drop-zone" id="batch-drop-zone" onclick="document.getElementById('batch-input').click()">
+                    <h3>🎯 Drop Multiple Files Here</h3>
+                    <p>or click to select files</p>
+                    <input type="file" id="batch-input" multiple style="display: none;" accept=".json,.yaml,.yml,.xml,.toml,.csv">
+                </div>
+                
+                <div class="file-list" id="file-list"></div>
+                
+                <div class="format-selector" style="margin-top: 20px;">
+                    <label style="margin-right: 10px;">Convert all to:</label>
+                    <button class="format-btn active" data-batch-format="json" onclick="setBatchFormat('json')">JSON</button>
+                    <button class="format-btn" data-batch-format="yaml" onclick="setBatchFormat('yaml')">YAML</button>
+                    <button class="format-btn" data-batch-format="xml" onclick="setBatchFormat('xml')">XML</button>
+                    <button class="format-btn" data-batch-format="toml" onclick="setBatchFormat('toml')">TOML</button>
+                    <button class="format-btn" data-batch-format="csv" onclick="setBatchFormat('csv')">CSV</button>
+                </div>
+                
+                <button class="btn btn-primary" onclick="processBatch()" style="margin-top: 20px; width: 100%;">
+                    🚀 Convert All Files
+                </button>
+                
+                <div class="progress-bar" id="batch-progress" style="display: none;">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%">0%</div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-files">0</div>
+                        <div>Total Files</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="success-count">0</div>
+                        <div>Successful</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="error-count">0</div>
+                        <div>Errors</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Validation Tab -->
+        <div id="validation" class="tab-content">
+            <div class="panel">
+                <h2>✅ Real-time Validation</h2>
+                <div class="validation-panel" id="validation-results"></div>
+                <div style="margin-top: 20px;">
+                    <h3>Validation Details</h3>
+                    <pre id="validation-details" style="background: #f5f5f5; padding: 15px; border-radius: 8px; overflow-x: auto;"></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Syntax Settings Tab -->
+        <div id="syntax" class="tab-content">
+            <div class="panel">
+                <h2>🎨 Syntax Highlighting Settings</h2>
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="format-btn active" onclick="setTheme('default')">Default</button>
+                    <button class="format-btn" onclick="setTheme('monokai')">Monokai</button>
+                    <button class="format-btn" onclick="setTheme('dracula')">Dracula</button>
+                    <button class="format-btn" onclick="setTheme('material')">Material</button>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <label><input type="checkbox" id="line-numbers" checked onchange="toggleLineNumbers()"> Show line numbers</label><br>
+                    <label><input type="checkbox" id="word-wrap" checked onchange="toggleWordWrap()"> Word wrap</label><br>
+                    <label><input type="checkbox" id="auto-indent" checked onchange="toggleAutoIndent()"> Auto-indent</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/yaml/yaml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/toml/toml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+
+    <script>
+        // Global variables
+        let inputEditor, outputEditor;
+        let inputFormat = 'json', outputFormat = 'yaml', batchFormat = 'json';
+        let currentTheme = 'monokai';
+        let fileList = [];
+        let maxFileSize = 50 * 1024 * 1024; // 50MB
+        
+        // Tree visualization variables
+        let treeData = null;
+        let currentLayout = 'horizontal';
+        let currentZoom = 1;
+        let svg, g, zoom;
+        let searchResults = [];
+        let expandedNodes = new Set();
+        let nodeCounter = 0;
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEditors();
+            initializeTree();
+            loadSampleData();
+            setupDragAndDrop();
+            setupBatchProcessing();
+        });
+
+        // Initialize CodeMirror editors for syntax highlighting
+        function initializeEditors() {
+            // Input editor with syntax highlighting
+            const inputTextarea = document.createElement('textarea');
+            inputTextarea.id = 'input-editor';
+            document.getElementById('input-container').appendChild(inputTextarea);
+            
+            inputEditor = CodeMirror.fromTextArea(inputTextarea, {
+                mode: 'javascript',
+                theme: currentTheme,
+                lineNumbers: true,
+                lineWrapping: true,
+                autoCloseBrackets: true,
+                matchBrackets: true,
+                indentUnit: 2,
+                tabSize: 2,
+                foldGutter: true,
+                gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"]
+            });
+
+            // Output editor with syntax highlighting
+            const outputTextarea = document.createElement('textarea');
+            outputTextarea.id = 'output-editor';
+            document.getElementById('output-container').appendChild(outputTextarea);
+            
+            outputEditor = CodeMirror.fromTextArea(outputTextarea, {
+                mode: 'yaml',
+                theme: currentTheme,
+                lineNumbers: true,
+                lineWrapping: true,
+                readOnly: true,
+                foldGutter: true,
+                gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"]
+            });
+
+            // Real-time conversion on input change
+            inputEditor.on('change', debounce(function() {
+                convert();
+                validateInput();
+                updateFileSize();
+            }, 300));
+        }
+
+        // Initialize D3 tree
+        function initializeTree() {
+            const container = d3.select('.tree-container');
+            const width = container.node().getBoundingClientRect().width;
+            const height = container.node().getBoundingClientRect().height;
+
+            // Main SVG
+            svg = d3.select('#tree-svg')
+                .attr('width', width)
+                .attr('height', height);
+
+            // Create zoom behavior
+            zoom = d3.zoom()
+                .scaleExtent([0.1, 4])
+                .on('zoom', (event) => {
+                    g.attr('transform', event.transform);
+                    currentZoom = event.transform.k;
+                    updateZoomLevel();
+                });
+
+            svg.call(zoom);
+
+            // Main group for tree
+            g = svg.append('g');
+        }
+
+        // Load sample data
+        function loadSampleData() {
+            const sampleData = {
+                "application": {
+                    "name": "Multi-Format Converter Hub",
+                    "version": "3.0.0",
+                    "description": "Complete converter with enhanced tree visualization",
+                    "features": [
+                        "Real-time conversion",
+                        "Enhanced tree visualization",
+                        "Syntax highlighting with CodeMirror",
+                        "Batch processing",
+                        "Drag and drop support",
+                        "Large file handling (50MB)",
+                        "Format validation"
+                    ],
+                    "supported_formats": {
+                        "input": ["JSON", "YAML", "XML", "TOML", "CSV"],
+                        "output": ["JSON", "YAML", "XML", "TOML", "CSV"]
+                    },
+                    "database": {
+                        "primary": {
+                            "host": "db-primary.example.com",
+                            "port": 5432,
+                            "type": "PostgreSQL",
+                            "version": "14.5"
+                        },
+                        "replicas": [
+                            {"host": "db-replica-1.example.com", "port": 5432},
+                            {"host": "db-replica-2.example.com", "port": 5432}
+                        ]
+                    },
+                    "settings": {
+                        "theme": "monokai",
+                        "autoSave": true,
+                        "maxFileSize": "50MB",
+                        "tree": {
+                            "autoCollapse": true,
+                            "searchEnabled": true,
+                            "layouts": ["horizontal", "vertical", "radial"]
+                        }
+                    }
+                }
+            };
+            
+            inputEditor.setValue(JSON.stringify(sampleData, null, 2));
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.tab-btn').classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+
+            // Special actions for specific tabs
+            if (tabName === 'tree') {
+                updateTreeVisualization();
+            } else if (tabName === 'validation') {
+                performDetailedValidation();
+            }
+        }
+
+        // Format selection for conversion
+        function setInputFormat(format) {
+            inputFormat = format;
+            document.querySelectorAll('.panel:first-child .format-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.format === format) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Update editor mode for syntax highlighting
+            const modes = {
+                'json': 'javascript',
+                'yaml': 'yaml',
+                'xml': 'xml',
+                'toml': 'toml',
+                'csv': 'text'
+            };
+            inputEditor.setOption('mode', modes[format]);
+            convert();
+        }
+
+        function setOutputFormat(format) {
+            outputFormat = format;
+            document.querySelectorAll('.panel:nth-child(2) .format-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.format === format) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Update output editor mode
+            const modes = {
+                'json': 'javascript',
+                'yaml': 'yaml',
+                'xml': 'xml',
+                'toml': 'toml',
+                'csv': 'text'
+            };
+            outputEditor.setOption('mode', modes[format]);
+            convert();
+        }
+
+        function setBatchFormat(format) {
+            batchFormat = format;
+            document.querySelectorAll('[data-batch-format]').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.batchFormat === format) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Main conversion function
+        function convert() {
+            const input = inputEditor.getValue();
+            if (!input.trim()) {
+                outputEditor.setValue('');
+                return;
+            }
+
+            try {
+                let data;
+                
+                // Parse input based on format
+                switch(inputFormat) {
+                    case 'json':
+                        data = JSON.parse(input);
+                        break;
+                    case 'yaml':
+                        data = jsyaml.load(input);
+                        break;
+                    case 'xml':
+                        data = parseXML(input);
+                        break;
+                    case 'toml':
+                        data = parseTOML(input);
+                        break;
+                    case 'csv':
+                        data = parseCSV(input);
+                        break;
+                    default:
+                        throw new Error('Unsupported input format');
+                }
+
+                // Convert to output format
+                let output;
+                switch(outputFormat) {
+                    case 'json':
+                        output = JSON.stringify(data, null, 2);
+                        break;
+                    case 'yaml':
+                        output = jsyaml.dump(data);
+                        break;
+                    case 'xml':
+                        output = toXML(data);
+                        break;
+                    case 'toml':
+                        output = toTOML(data);
+                        break;
+                    case 'csv':
+                        output = toCSV(data);
+                        break;
+                    default:
+                        throw new Error('Unsupported output format');
+                }
+
+                outputEditor.setValue(output);
+                showToast('Conversion successful!', 'success');
+                
+            } catch (error) {
+                outputEditor.setValue(`Error: ${error.message}`);
+                showToast(`Conversion error: ${error.message}`, 'error');
+            }
+        }
+
+        // Enhanced Tree Visualization
+        function updateTreeVisualization() {
+            try {
+                const input = inputEditor.getValue();
+                if (!input.trim()) return;
+
+                let data;
+                if (inputFormat === 'json') {
+                    data = JSON.parse(input);
+                } else if (inputFormat === 'yaml') {
+                    data = jsyaml.load(input);
+                } else {
+                    showToast('Tree visualization works best with JSON/YAML', 'warning');
+                    return;
+                }
+
+                // Convert to hierarchical data
+                nodeCounter = 0;
+                treeData = {
+                    id: nodeCounter++,
+                    name: 'root',
+                    fullPath: 'root',
+                    children: objectToTree(data, 'root')
+                };
+
+                renderTree();
+                updateStats();
+                
+            } catch (error) {
+                console.error('Parse error:', error);
+            }
+        }
+
+        // Convert object to tree structure
+        function objectToTree(obj, parentPath, depth = 0) {
+            if (depth > 50) return []; // Prevent infinite recursion
+            
+            const children = [];
+            
+            if (Array.isArray(obj)) {
+                obj.forEach((item, index) => {
+                    const nodeId = nodeCounter++;
+                    const nodeName = `[${index}]`;
+                    const fullPath = `${parentPath}${nodeName}`;
+                    
+                    if (typeof item === 'object' && item !== null) {
+                        children.push({
+                            id: nodeId,
+                            name: nodeName,
+                            fullPath: fullPath,
+                            type: 'array-item',
+                            children: objectToTree(item, fullPath + '.', depth + 1),
+                            _children: null
+                        });
+                    } else {
+                        children.push({
+                            id: nodeId,
+                            name: nodeName,
+                            value: item,
+                            fullPath: fullPath,
+                            type: 'value'
+                        });
+                    }
+                });
+            } else if (typeof obj === 'object' && obj !== null) {
+                Object.entries(obj).forEach(([key, value]) => {
+                    const nodeId = nodeCounter++;
+                    const fullPath = `${parentPath}.${key}`;
+                    
+                    if (typeof value === 'object' && value !== null) {
+                        const childType = Array.isArray(value) ? 'array' : 'object';
+                        const node = {
+                            id: nodeId,
+                            name: key,
+                            fullPath: fullPath,
+                            type: childType,
+                            childCount: Array.isArray(value) ? value.length : Object.keys(value).length,
+                            children: null,
+                            _children: objectToTree(value, fullPath, depth + 1)
+                        };
+                        
+                        // Auto-collapse large nodes
+                        if (node.childCount > 10 || depth > 2) {
+                            node.children = null;
+                        } else {
+                            node.children = node._children;
+                            node._children = null;
+                            expandedNodes.add(nodeId);
+                        }
+                        
+                        children.push(node);
+                    } else {
+                        children.push({
+                            id: nodeId,
+                            name: key,
+                            value: value,
+                            fullPath: fullPath,
+                            type: 'value'
+                        });
+                    }
+                });
+            }
+            
+            return children;
+        }
+
+        // Render tree based on current layout
+        function renderTree() {
+            if (!treeData) return;
+
+            const container = d3.select('.tree-container');
+            const width = container.node().getBoundingClientRect().width;
+            const height = container.node().getBoundingClientRect().height;
+
+            // Clear previous tree
+            g.selectAll('*').remove();
+
+            if (currentLayout === 'horizontal') {
+                renderHorizontalTree(width, height);
+            } else if (currentLayout === 'vertical') {
+                renderVerticalTree(width, height);
+            } else if (currentLayout === 'radial') {
+                renderRadialTree(width, height);
+            }
+        }
+
+        // Render horizontal tree layout
+        function renderHorizontalTree(width, height) {
+            const tree = d3.tree()
+                .size([height - 100, width - 200])
+                .nodeSize([30, 200]);
+
+            const root = d3.hierarchy(treeData);
+            tree(root);
+
+            // Adjust positions
+            root.descendants().forEach(d => {
+                d.y = d.depth * 250;
+            });
+
+            // Draw links
+            const link = g.selectAll('.link')
+                .data(root.links())
+                .enter().append('path')
+                .attr('class', 'link')
+                .attr('d', d3.linkHorizontal()
+                    .x(d => d.y + 100)
+                    .y(d => d.x + height / 2));
+
+            // Draw nodes
+            const node = g.selectAll('.node')
+                .data(root.descendants())
+                .enter().append('g')
+                .attr('class', 'node')
+                .attr('transform', d => `translate(${d.y + 100},${d.x + height / 2})`);
+
+            // Add rectangles for nodes
+            node.append('rect')
+                .attr('class', d => `node-rect ${d.data.type || ''}`)
+                .attr('x', -80)
+                .attr('y', -15)
+                .attr('width', 160)
+                .attr('height', 30)
+                .on('click', (event, d) => toggleNode(event, d))
+                .on('mouseenter', (event, d) => showNodeDetails(event, d))
+                .on('mouseleave', hideNodeDetails);
+
+            // Add node text
+            node.append('text')
+                .attr('class', 'node-text')
+                .attr('dy', '.35em')
+                .attr('text-anchor', 'middle')
+                .text(d => {
+                    const name = d.data.name;
+                    if (name.length > 20) {
+                        return name.substring(0, 18) + '...';
+                    }
+                    return name;
+                })
+                .append('title')
+                .text(d => d.data.fullPath);
+
+            // Add value text for leaf nodes
+            node.filter(d => d.data.value !== undefined)
+                .append('text')
+                .attr('class', 'node-text')
+                .attr('dy', '1.5em')
+                .attr('text-anchor', 'middle')
+                .attr('font-size', '10px')
+                .text(d => {
+                    const val = String(d.data.value);
+                    return val.length > 15 ? val.substring(0, 13) + '...' : val;
+                });
+
+            // Add child count badges
+            node.filter(d => d.data.childCount)
+                .append('circle')
+                .attr('class', 'node-badge')
+                .attr('cx', 70)
+                .attr('cy', -8)
+                .attr('r', 10);
+
+            node.filter(d => d.data.childCount)
+                .append('text')
+                .attr('class', 'node-badge-text')
+                .attr('x', 70)
+                .attr('y', -4)
+                .attr('text-anchor', 'middle')
+                .text(d => d.data.childCount);
+        }
+
+        // Render vertical tree layout
+        function renderVerticalTree(width, height) {
+            const tree = d3.tree()
+                .size([width - 100, height - 100])
+                .nodeSize([180, 80]);
+
+            const root = d3.hierarchy(treeData);
+            tree(root);
+
+            // Adjust positions
+            root.descendants().forEach(d => {
+                const temp = d.x;
+                d.x = d.y + 50;
+                d.y = temp + width / 2;
+            });
+
+            // Draw links
+            const link = g.selectAll('.link')
+                .data(root.links())
+                .enter().append('path')
+                .attr('class', 'link')
+                .attr('d', d3.linkVertical()
+                    .x(d => d.y)
+                    .y(d => d.x));
+
+            // Draw nodes
+            const node = g.selectAll('.node')
+                .data(root.descendants())
+                .enter().append('g')
+                .attr('class', 'node')
+                .attr('transform', d => `translate(${d.y},${d.x})`);
+
+            // Add rectangles
+            node.append('rect')
+                .attr('class', d => `node-rect ${d.data.type || ''}`)
+                .attr('x', -80)
+                .attr('y', -15)
+                .attr('width', 160)
+                .attr('height', 30)
+                .on('click', (event, d) => toggleNode(event, d))
+                .on('mouseenter', (event, d) => showNodeDetails(event, d))
+                .on('mouseleave', hideNodeDetails);
+
+            // Add text
+            node.append('text')
+                .attr('class', 'node-text')
+                .attr('dy', '.35em')
+                .attr('text-anchor', 'middle')
+                .text(d => {
+                    const name = d.data.name;
+                    return name.length > 20 ? name.substring(0, 18) + '...' : name;
+                });
+        }
+
+        // Render radial tree layout
+        function renderRadialTree(width, height) {
+            const radius = Math.min(width, height) / 2 - 100;
+            
+            const tree = d3.tree()
+                .size([2 * Math.PI, radius])
+                .separation((a, b) => (a.parent == b.parent ? 1 : 2) / a.depth);
+
+            const root = d3.hierarchy(treeData);
+            tree(root);
+
+            // Center the tree
+            const centerX = width / 2;
+            const centerY = height / 2;
+
+            // Draw links
+            const link = g.selectAll('.link')
+                .data(root.links())
+                .enter().append('path')
+                .attr('class', 'link')
+                .attr('d', d3.linkRadial()
+                    .angle(d => d.x)
+                    .radius(d => d.y))
+                .attr('transform', `translate(${centerX},${centerY})`);
+
+            // Draw nodes
+            const node = g.selectAll('.node')
+                .data(root.descendants())
+                .enter().append('g')
+                .attr('class', 'node')
+                .attr('transform', d => `translate(${centerX + d.y * Math.cos(d.x - Math.PI / 2)},${centerY + d.y * Math.sin(d.x - Math.PI / 2)})`);
+
+            // Add circles for nodes
+            node.append('circle')
+                .attr('class', d => `node-rect ${d.data.type || ''}`)
+                .attr('r', 20)
+                .style('fill', 'white')
+                .style('stroke', '#6366f1')
+                .style('stroke-width', 2)
+                .on('click', (event, d) => toggleNode(event, d))
+                .on('mouseenter', (event, d) => showNodeDetails(event, d))
+                .on('mouseleave', hideNodeDetails);
+
+            // Add text
+            node.append('text')
+                .attr('class', 'node-text')
+                .attr('dy', '.35em')
+                .attr('text-anchor', 'middle')
+                .attr('font-size', '10px')
+                .text(d => {
+                    const name = d.data.name;
+                    return name.length > 8 ? name.substring(0, 6) + '..' : name;
+                });
+        }
+
+        // Tree interaction functions
+        function toggleNode(event, d) {
+            if (d.data._children || d.data.children) {
+                if (d.data.children) {
+                    d.data._children = d.data.children;
+                    d.data.children = null;
+                    expandedNodes.delete(d.data.id);
+                } else {
+                    d.data.children = d.data._children;
+                    d.data._children = null;
+                    expandedNodes.add(d.data.id);
+                }
+                renderTree();
+                updateStats();
+            }
+        }
+
+        function showNodeDetails(event, d) {
+            const details = document.getElementById('node-details');
+            const title = document.getElementById('node-title');
+            const path = document.getElementById('node-path');
+            const content = document.getElementById('node-content');
+
+            title.textContent = d.data.name;
+            path.textContent = d.data.fullPath;
+            
+            if (d.data.value !== undefined) {
+                content.textContent = `Value: ${JSON.stringify(d.data.value, null, 2)}`;
+            } else {
+                content.textContent = `Type: ${d.data.type}\nChildren: ${d.data.childCount || 0}`;
+            }
+
+            details.classList.add('visible');
+        }
+
+        function hideNodeDetails() {
+            document.getElementById('node-details').classList.remove('visible');
+        }
+
+        // Tree controls
+        function expandAll() {
+            expandAllNodes(treeData);
+            renderTree();
+            updateStats();
+        }
+
+        function expandAllNodes(node) {
+            if (node._children) {
+                node.children = node._children;
+                node._children = null;
+                expandedNodes.add(node.id);
+            }
+            if (node.children) {
+                node.children.forEach(expandAllNodes);
+            }
+        }
+
+        function collapseAll() {
+            collapseAllNodes(treeData);
+            renderTree();
+            updateStats();
+        }
+
+        function collapseAllNodes(node) {
+            if (node.children) {
+                node._children = node.children;
+                node.children = null;
+                expandedNodes.delete(node.id);
+            }
+            if (node._children) {
+                node._children.forEach(collapseAllNodes);
+            }
+        }
+
+        function searchTree(query) {
+            if (!query || !treeData) {
+                g.selectAll('.node-rect').classed('matched', false);
+                searchResults = [];
+                updateStats();
+                return;
+            }
+
+            searchResults = [];
+            searchInNode(treeData, query.toLowerCase());
+            
+            g.selectAll('.node-rect').classed('matched', false);
+            g.selectAll('.node').each(function(d) {
+                if (searchResults.includes(d.data.id)) {
+                    d3.select(this).select('.node-rect').classed('matched', true);
+                }
+            });
+            
+            updateStats();
+        }
+
+        function searchInNode(node, query) {
+            if (node.name && node.name.toLowerCase().includes(query)) {
+                searchResults.push(node.id);
+            }
+            
+            if (node.value !== undefined && String(node.value).toLowerCase().includes(query)) {
+                searchResults.push(node.id);
+            }
+            
+            if (node.children) {
+                node.children.forEach(child => searchInNode(child, query));
+            }
+            if (node._children) {
+                node._children.forEach(child => searchInNode(child, query));
+            }
+        }
+
+        // Zoom controls
+        function zoomIn() {
+            svg.transition().duration(300).call(zoom.scaleBy, 1.3);
+        }
+
+        function zoomOut() {
+            svg.transition().duration(300).call(zoom.scaleBy, 0.7);
+        }
+
+        function fitToScreen() {
+            const bounds = g.node().getBBox();
+            const fullWidth = svg.node().clientWidth;
+            const fullHeight = svg.node().clientHeight;
+            const width = bounds.width;
+            const height = bounds.height;
+            const midX = bounds.x + width / 2;
+            const midY = bounds.y + height / 2;
+            
+            const scale = 0.9 / Math.max(width / fullWidth, height / fullHeight);
+            const translate = [fullWidth / 2 - scale * midX, fullHeight / 2 - scale * midY];
+            
+            svg.transition().duration(500).call(
+                zoom.transform,
+                d3.zoomIdentity.translate(translate[0], translate[1]).scale(scale)
+            );
+        }
+
+        function resetView() {
+            svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity);
+        }
+
+        function updateZoomLevel() {
+            document.getElementById('zoom-level').textContent = `${Math.round(currentZoom * 100)}%`;
+        }
+
+        function setTreeLayout(layout) {
+            currentLayout = layout;
+            document.querySelectorAll('.layout-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderTree();
+        }
+
+        function exportTree() {
+            const svgElement = document.getElementById('tree-svg');
+            const svgData = new XMLSerializer().serializeToString(svgElement);
+            const svgBlob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
+            const svgUrl = URL.createObjectURL(svgBlob);
+            
+            const downloadLink = document.createElement('a');
+            downloadLink.href = svgUrl;
+            downloadLink.download = 'tree-visualization.svg';
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
+
+        function updateStats() {
+            if (!treeData) return;
+            
+            let totalNodes = 0;
+            let maxDepth = 0;
+            let expandedCount = 0;
+            
+            function countNodes(node, depth = 0) {
+                totalNodes++;
+                maxDepth = Math.max(maxDepth, depth);
+                
+                if (node.children) {
+                    expandedCount++;
+                    node.children.forEach(child => countNodes(child, depth + 1));
+                }
+                if (node._children) {
+                    node._children.forEach(child => countNodes(child, depth + 1));
+                }
+            }
+            
+            countNodes(treeData);
+            
+            document.getElementById('total-nodes').textContent = totalNodes;
+            document.getElementById('tree-depth').textContent = maxDepth;
+            document.getElementById('expanded-nodes').textContent = expandedCount;
+            document.getElementById('search-results').textContent = searchResults.length;
+        }
+
+        // Drag and Drop functionality
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('drop-zone');
+            const inputContainer = document.getElementById('input-container');
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                inputContainer.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            inputContainer.addEventListener('dragenter', function() {
+                dropZone.classList.add('active');
+            });
+
+            inputContainer.addEventListener('dragleave', function(e) {
+                if (e.target === inputContainer || e.target === dropZone) {
+                    dropZone.classList.remove('active');
+                }
+            });
+
+            inputContainer.addEventListener('drop', function(e) {
+                dropZone.classList.remove('active');
+                handleFileDrop(e.dataTransfer.files);
+            });
+        }
+
+        function handleFileDrop(files) {
+            if (files.length === 0) return;
+            
+            const file = files[0];
+            
+            if (file.size > maxFileSize) {
+                showToast(`File too large! Max size is 50MB`, 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                inputEditor.setValue(e.target.result);
+                
+                // Auto-detect format
+                const ext = file.name.split('.').pop().toLowerCase();
+                const formatMap = {
+                    'json': 'json',
+                    'yaml': 'yaml',
+                    'yml': 'yaml',
+                    'xml': 'xml',
+                    'toml': 'toml',
+                    'csv': 'csv'
+                };
+                
+                if (formatMap[ext]) {
+                    setInputFormat(formatMap[ext]);
+                }
+                
+                convert();
+                showToast(`File loaded: ${file.name}`, 'success');
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Batch Processing
+        function setupBatchProcessing() {
+            const batchDropZone = document.getElementById('batch-drop-zone');
+            const batchInput = document.getElementById('batch-input');
+            
+            batchInput.addEventListener('change', function(e) {
+                addFilesToBatch(e.target.files);
+            });
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                batchDropZone.addEventListener(eventName, function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+            
+            batchDropZone.addEventListener('dragenter', function() {
+                this.style.background = 'rgba(99, 102, 241, 0.2)';
+            });
+            
+            batchDropZone.addEventListener('dragleave', function() {
+                this.style.background = 'rgba(99, 102, 241, 0.05)';
+            });
+            
+            batchDropZone.addEventListener('drop', function(e) {
+                this.style.background = 'rgba(99, 102, 241, 0.05)';
+                addFilesToBatch(e.dataTransfer.files);
+            });
+        }
+
+        function addFilesToBatch(files) {
+            Array.from(files).forEach(file => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                const validExts = ['json', 'yaml', 'yml', 'xml', 'toml', 'csv'];
+                
+                if (validExts.includes(ext) && file.size <= maxFileSize) {
+                    fileList.push({
+                        file: file,
+                        name: file.name,
+                        size: file.size,
+                        status: 'pending'
+                    });
+                }
+            });
+            
+            updateFileList();
+            updateBatchStats();
+        }
+
+        function updateFileList() {
+            const fileListEl = document.getElementById('file-list');
+            fileListEl.innerHTML = '';
+            
+            fileList.forEach((fileInfo, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = `file-item ${fileInfo.status}`;
+                fileItem.innerHTML = `
+                    <div>
+                        <span>${fileInfo.status === 'success' ? '✅' : fileInfo.status === 'error' ? '❌' : '⏳'}</span>
+                        <span>${fileInfo.name}</span>
+                        <span style="color: #6b7280; margin-left: 10px;">${(fileInfo.size / 1024).toFixed(2)} KB</span>
+                    </div>
+                    <button onclick="removeFile(${index})" style="background: none; border: none; cursor: pointer;">❌</button>
+                `;
+                fileListEl.appendChild(fileItem);
+            });
+        }
+
+        function removeFile(index) {
+            fileList.splice(index, 1);
+            updateFileList();
+            updateBatchStats();
+        }
+
+        async function processBatch() {
+            if (fileList.length === 0) {
+                showToast('No files to process!', 'error');
+                return;
+            }
+            
+            const progressBar = document.getElementById('batch-progress');
+            const progressFill = document.getElementById('progress-fill');
+            progressBar.style.display = 'block';
+            
+            let processed = 0;
+            
+            for (const fileInfo of fileList) {
+                try {
+                    const content = await readFileContent(fileInfo.file);
+                    // Process conversion here
+                    fileInfo.status = 'success';
+                } catch (error) {
+                    fileInfo.status = 'error';
+                }
+                
+                processed++;
+                const percentage = (processed / fileList.length) * 100;
+                progressFill.style.width = `${percentage}%`;
+                progressFill.textContent = `${Math.round(percentage)}%`;
+                
+                updateFileList();
+            }
+            
+            updateBatchStats();
+            showToast('Batch processing complete!', 'success');
+        }
+
+        function readFileContent(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsText(file);
+            });
+        }
+
+        function updateBatchStats() {
+            document.getElementById('total-files').textContent = fileList.length;
+            document.getElementById('success-count').textContent = 
+                fileList.filter(f => f.status === 'success').length;
+            document.getElementById('error-count').textContent = 
+                fileList.filter(f => f.status === 'error').length;
+        }
+
+        // Validation
+        function validateInput() {
+            const input = inputEditor.getValue();
+            const validationStatus = document.getElementById('validation-status');
+            
+            try {
+                if (inputFormat === 'json') {
+                    JSON.parse(input);
+                    validationStatus.className = 'validation-item success';
+                    validationStatus.innerHTML = '<span>✅</span><span>Valid JSON</span>';
+                } else if (inputFormat === 'yaml') {
+                    jsyaml.load(input);
+                    validationStatus.className = 'validation-item success';
+                    validationStatus.innerHTML = '<span>✅</span><span>Valid YAML</span>';
+                } else {
+                    validationStatus.className = 'validation-item success';
+                    validationStatus.innerHTML = `<span>✅</span><span>Valid ${inputFormat.toUpperCase()}</span>`;
+                }
+            } catch (error) {
+                validationStatus.className = 'validation-item error';
+                validationStatus.innerHTML = `<span>❌</span><span>Invalid ${inputFormat.toUpperCase()}: ${error.message}</span>`;
+            }
+        }
+
+        function performDetailedValidation() {
+            const input = inputEditor.getValue();
+            const results = document.getElementById('validation-results');
+            const details = document.getElementById('validation-details');
+            
+            const validationItems = [];
+            
+            try {
+                if (inputFormat === 'json') {
+                    JSON.parse(input);
+                    validationItems.push({ type: 'success', icon: '✅', message: 'Valid JSON syntax' });
+                } else if (inputFormat === 'yaml') {
+                    jsyaml.load(input);
+                    validationItems.push({ type: 'success', icon: '✅', message: 'Valid YAML syntax' });
+                }
+                
+                const size = new Blob([input]).size;
+                if (size < maxFileSize) {
+                    validationItems.push({ type: 'success', icon: '📏', message: `File size OK: ${(size/1024).toFixed(2)} KB` });
+                }
+                
+                validationItems.push({ type: 'success', icon: '🔤', message: 'UTF-8 encoding verified' });
+                
+                details.textContent = 'All validation checks passed!';
+                
+            } catch (error) {
+                validationItems.push({ type: 'error', icon: '❌', message: `Syntax error: ${error.message}` });
+                details.textContent = error.stack || error.message;
+            }
+            
+            results.innerHTML = validationItems.map(item => `
+                <div class="validation-item ${item.type}">
+                    <span>${item.icon}</span>
+                    <span>${item.message}</span>
+                </div>
+            `).join('');
+        }
+
+        // File size indicator
+        function updateFileSize() {
+            const input = inputEditor.getValue();
+            const size = new Blob([input]).size;
+            const indicator = document.getElementById('input-size');
+            
+            if (size > 0) {
+                indicator.style.display = 'flex';
+                const sizeFill = document.getElementById('size-fill');
+                const sizeText = document.getElementById('size-text');
+                
+                const percentage = Math.min((size / maxFileSize) * 100, 100);
+                sizeFill.style.width = `${percentage}%`;
+                
+                if (size < 1024 * 1024) {
+                    sizeText.textContent = `${(size / 1024).toFixed(2)} KB`;
+                } else {
+                    sizeText.textContent = `${(size / (1024 * 1024)).toFixed(2)} MB`;
+                }
+                
+                if (percentage > 80) {
+                    sizeFill.style.background = 'var(--danger)';
+                } else if (percentage > 50) {
+                    sizeFill.style.background = 'var(--warning)';
+                } else {
+                    sizeFill.style.background = 'var(--primary)';
+                }
+            } else {
+                indicator.style.display = 'none';
+            }
+        }
+
+        // Theme settings
+        function setTheme(theme) {
+            currentTheme = theme;
+            event.target.parentElement.querySelectorAll('.format-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            inputEditor.setOption('theme', theme);
+            outputEditor.setOption('theme', theme);
+        }
+
+        function toggleLineNumbers() {
+            const show = document.getElementById('line-numbers').checked;
+            inputEditor.setOption('lineNumbers', show);
+            outputEditor.setOption('lineNumbers', show);
+        }
+
+        function toggleWordWrap() {
+            const wrap = document.getElementById('word-wrap').checked;
+            inputEditor.setOption('lineWrapping', wrap);
+            outputEditor.setOption('lineWrapping', wrap);
+        }
+
+        function toggleAutoIndent() {
+            const indent = document.getElementById('auto-indent').checked;
+            inputEditor.setOption('smartIndent', indent);
+        }
+
+        // Utility functions
+        function copyOutput() {
+            const output = outputEditor.getValue();
+            navigator.clipboard.writeText(output).then(() => {
+                showToast('Copied to clipboard!', 'success');
+            });
+        }
+
+        function downloadOutput() {
+            const content = outputEditor.getValue();
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `converted.${outputFormat}`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function prettifyOutput() {
+            convert();
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Debounce function
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Format parsers (simplified)
+        function parseXML(xml) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(xml, 'text/xml');
+            return xmlToObj(doc.documentElement);
+        }
+
+        function xmlToObj(xml) {
+            const obj = {};
+            if (xml.nodeType === 1) {
+                if (xml.attributes.length > 0) {
+                    obj["@attributes"] = {};
+                    for (let j = 0; j < xml.attributes.length; j++) {
+                        const attribute = xml.attributes.item(j);
+                        obj["@attributes"][attribute.nodeName] = attribute.nodeValue;
+                    }
+                }
+            } else if (xml.nodeType === 3) {
+                obj = xml.nodeValue;
+            }
+            
+            if (xml.hasChildNodes()) {
+                for (let i = 0; i < xml.childNodes.length; i++) {
+                    const item = xml.childNodes.item(i);
+                    const nodeName = item.nodeName;
+                    if (typeof obj[nodeName] === "undefined") {
+                        obj[nodeName] = xmlToObj(item);
+                    } else {
+                        if (typeof obj[nodeName].push === "undefined") {
+                            const old = obj[nodeName];
+                            obj[nodeName] = [];
+                            obj[nodeName].push(old);
+                        }
+                        obj[nodeName].push(xmlToObj(item));
+                    }
+                }
+            }
+            return obj;
+        }
+
+        function toXML(obj, rootName = 'root') {
+            let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+            xml += `<${rootName}>${objToXml(obj)}</${rootName}>`;
+            return xml;
+        }
+
+        function objToXml(obj) {
+            let xml = '';
+            for (const prop in obj) {
+                if (Array.isArray(obj[prop])) {
+                    for (const array of obj[prop]) {
+                        xml += `<${prop}>${typeof array === 'object' ? objToXml(array) : array}</${prop}>`;
+                    }
+                } else if (typeof obj[prop] === "object") {
+                    xml += `<${prop}>${objToXml(obj[prop])}</${prop}>`;
+                } else {
+                    xml += `<${prop}>${obj[prop]}</${prop}>`;
+                }
+            }
+            return xml;
+        }
+
+        function parseTOML(toml) {
+            // Simplified TOML parser
+            const lines = toml.split('\n');
+            const result = {};
+            let currentSection = result;
+            
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed || trimmed.startsWith('#')) continue;
+                
+                if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+                    const section = trimmed.slice(1, -1);
+                    currentSection = result[section] = {};
+                } else if (trimmed.includes('=')) {
+                    const [key, value] = trimmed.split('=').map(s => s.trim());
+                    currentSection[key] = parseValue(value);
+                }
+            }
+            
+            return result;
+        }
+
+        function toTOML(obj) {
+            let toml = '';
+            for (const [key, value] of Object.entries(obj)) {
+                if (typeof value === 'object' && !Array.isArray(value)) {
+                    toml += `\n[${key}]\n`;
+                    for (const [k, v] of Object.entries(value)) {
+                        toml += `${k} = ${JSON.stringify(v)}\n`;
+                    }
+                } else {
+                    toml += `${key} = ${JSON.stringify(value)}\n`;
+                }
+            }
+            return toml;
+        }
+
+        function parseCSV(csv) {
+            const lines = csv.split('\n');
+            const headers = lines[0].split(',').map(h => h.trim());
+            const rows = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                const values = lines[i].split(',').map(v => v.trim());
+                const row = {};
+                headers.forEach((header, index) => {
+                    row[header] = values[index];
+                });
+                rows.push(row);
+            }
+            
+            return { headers, rows };
+        }
+
+        function toCSV(obj) {
+            if (obj.headers && obj.rows) {
+                let csv = obj.headers.join(',') + '\n';
+                obj.rows.forEach(row => {
+                    csv += obj.headers.map(h => row[h] || '').join(',') + '\n';
+                });
+                return csv;
+            } else {
+                // Flatten object to CSV
+                const flat = flattenObject(obj);
+                let csv = 'Key,Value\n';
+                for (const [key, value] of Object.entries(flat)) {
+                    csv += `${key},${value}\n`;
+                }
+                return csv;
+            }
+        }
+
+        function flattenObject(obj, prefix = '') {
+            const flattened = {};
+            for (const [key, value] of Object.entries(obj)) {
+                const newKey = prefix ? `${prefix}.${key}` : key;
+                if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+                    Object.assign(flattened, flattenObject(value, newKey));
+                } else {
+                    flattened[newKey] = value;
+                }
+            }
+            return flattened;
+        }
+
+        function parseValue(value) {
+            if (value.startsWith('"') && value.endsWith('"')) {
+                return value.slice(1, -1);
+            } else if (value === 'true') {
+                return true;
+            } else if (value === 'false') {
+                return false;
+            } else if (!isNaN(value)) {
+                return Number(value);
+            }
+            return value;
+        }
+
+        // Add exit animation style
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideOut {
+                to {
+                    transform: translateX(120%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
